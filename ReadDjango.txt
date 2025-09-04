@@ -1,0 +1,289 @@
+toda vez que iniciar o computador
+abrir o terminal
+ir para pasta do projeto
+ativar o ambiente virtual
+
+senguencia acima em um arquivo iniciar.bat
+$ cd C:\Users\Nascimento\Desktop\projetos\proj_python\Aula_Atual\proj_agenda23_GIT
+$ env\Scripts\activate
+$ python manage.py runserver
+
+
+Comandos reais (resumo)
+$ cd ola_django
+$ python -m venv env
+$ env\Scripts\activate
+$ pip install django
+$ python.exe -m pip install --upgrade pip
+$ django-admin startproject project_agenda .
+$ python manage.py runserver
+$ python manage.py startapp contact
+
+Extensão do VScode
+Django: Baptiste Darthenay
+
+Iniciando o Django
+abrir o terminal CMD, powershell ou do framework Visual Code, Pycharm
+Verificar se python instalado
+$ python -V  # ou $ python --version
+
+Sintaxe dos comandos
+$ md <diretorio>
+$ python -m venv <nome_do_ambiente>
+$ <nome_do_ambiente>\Scripts\activate
+$ pip install django
+$ python.exe -m pip install --upgrade pip   #requerido atualização após instalar o Django 
+$ django-admin startproject <nome_do_projeto> .  # com um "ponto" no final para não criar  o mesno diretorio dentro do projeto
+$ python manage.py runserver #ou comando alternativo em caso de erro $ python manage.py runserver 0:8000 (site: IP Local e porta)
+para criar um app
+$ python manage.py startapp <app>
+
+sempre que criar o APP, Adicionar o nome do app no arquivo settings.py do projeto em "INSTALLED_APPS = "
+
+repositório de dados para teste: https://jsonplaceholder.typicode.com/
+
+$deactivate   #desativar ambiente virtual
+
+Criando ou atualizando um arquivo de configuração 
+$ pip freeze > requirements.txt
+
+instalar as bilbioteca do arquivo de configuração
+$ pip install -r requirements.txt
+
+
+Criar pastas:
+base_templates
+base_static
+Na raiz do projeto e adicionar em settings conforme linhas abaixo:
+TEMPLATES = [
+        'DIRS': [
+            BASE_DIR / 'base_templates'
+            ],
+STATICFILES_DIRS = (
+    BASE_DIR / 'base_static',
+)
+
+Criar arquiv0 urls.py na pasta do app (contact)
+
+
+
+Migrando a base de dados do Django
+$python manage.py makemigrations
+$python manage.py migrate
+
+Super Usuário (admin)
+=====================
+Criando e modificando a senha de um super usuário Django
+$python manage.py createsuperuser
+$python manage.py changepassword USERNAME
+
+Username (leave blank to use 'nassa'): admin (ou nascimento.fco@gmail.com)
+Email address: nascimento.fco@gmail.com
+senha: 123456
+admin 1aA@2bB#
+
+
+Populando o models.py
+"""
+from django.db import models
+from django.utils import timezone
+
+class Contact(models.Model):
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50, blank=True)
+    phone = models.CharField(max_length=50)
+    email = models.EmailField(max_length=254, blank=True)
+    created_date = models.DateTimeField(default=timezone.now)
+    description = models.TextField(blank=True)
+    
+    def __str__(self) -> str:
+        return f'{self.first_name} {self.last_name}'
+"""
+O ultimo comando "def __str__(self)" altera a forma de exibição que normalmente é identificado pelo
+ID (exemplo: contact object(2)), e agora exibir Edu Vieira(first_name=Edu,last_nameVieira)
+
+
+Registrando a class do models.py em admin.py
+"
+from django.contrib import admin
+from contact import models
+@admin.register(models.Contact)
+class ContactAdmin(admin.ModelAdmin):
+    ..."
+
+
+Adicionar em settings.py
+"""
+STATIC_ROOT = BASE_DIR / 'static'  # collectstatic
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+"""
+
+Adicionar ao .gitignore as referidas pastas acima:
+static/
+media/
+
+instalar o pillow por conta do campo de imagem adicionado:
+$ python -m pip install Pillow
+
+toda vez que alterar o models.py, aplicar os comando:
+$python manage.py makemigrations
+$python manage.py migrate
+
+Ao adicionar a imagem, só é possivel acessar ela depois de configurar em urls.py
+do project_agenda, incluindo as linhas abaixo:
+from django.conf import settings
+from django.conf.urls.static import static
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+
+
+Configurar o git
+
+git config --global user.name 'Seu nome'
+git config --global user.email 'seu_email@gmail.com'
+git config --global init.defaultBranch main
+# Configure o .gitignore
+git init
+git add .
+git commit -m 'Mensagem'
+git remote add origin URL_DO_GIT
+
+
+Trabalhando com o model do Django (Via terminal)
+================================================
+Carregar o ambiente shell do Django
+$ python manage.py shell
+
+# Importe o módulo (não precisou importar o módulo)
+$ from contact.models import Contact
+
+Cria um contato (Lazy: na memória)
+c = Contact(**fields)
+$ c = Contact(first_name='Gustavo')
+Retorna o contato da variável
+$ c 
+<Contact: Gustavo >
+
+Não preciso mais se referenciar a tabela quando for alterar um campo visto que já está na memória
+$ c.last_name = 'Moreira'
+
+
+# Salva a váriavel no Banco de Dados(Não lazy)
+$ c.save()
+
+Retorna o contato
+
+O create já salva diretamente na base (banco de dados)
+#c = Contact.objects.create(**fields)
+$ c = Contact.objects.create(first_name='Edu', last_name='Vieira')
+
+# Seleciona um contato com id 2
+# Retorna o contato
+$c = Contact.objects.get(pk=2)
+$c = Contact.objects.get(id=2)
+# Edita um contato
+# Retorna o contato
+c.field_name1 = 'Novo valor 1'
+c.field_name2 = 'Novo valor 2'
+c.save()
+# Apaga um contato
+$c.delete()
+
+Seleciona todos os contatos
+$c = Contact.objects.all()
+
+# Seleciona todos os contatos ordenando por id DESC
+$c = Contact.objects.all().order_by('-id')
+
+# Retorna QuerySet[]
+$ c
+
+# Seleciona contatos usando filtros
+# Retorna QuerySet[]
+c = Contact.objects.filter(**filters).order_by('-id')
+
+Filtrando o id 2
+$	 c = Contact.objects.all().filter(id=2)
+
+fazendo um for
+$for contato in c: contato.first_name
+irá exibir:
+'Gustavo'
+'Ricardo'
+'João'
+
+Ambiente de produção (táticas)
+==============================
+Criar um arquivo para sobrescrever o settings.py:
+local_settings.py
+"""
+secret_key = 'CHANGE-ME'
+#DEBUG = False
+#ALLOWED_HOSTS: list[str] = ['*']
+"""
+Dessa forma acima não irá carregar os arquivos statics
+incluir o arquivo no gitignore: "project_agenda/local_settings.py"
+
+Multiplas Views
+================
+Organizado views em um pasta view, pois para esse projeto da Agenda
+teremos várias Views.
+é necessário criar o arquivo: "__init__.py" com conteudo: 
+"""
+# flake8: noqa       #por apresentar erro no from, desativa esse recurso caso esteja instalado apenas nesse arquivo
+# type: ignore       #por apresentar erro no from, desativa recurso de typagem caso esteja instalado apenas nesse arquivo
+from .contact_views import *
+"""
+
+e o conteudo do arquivo view, deve ser colocado com o nome escolhido,
+nesse casso conforme arquivo acima é o "contact_views.py"
+dessa forma posso fazer mesmo procedimento com outros arquivos, para organizar
+melhor, caso eles fiquem muito grandes.
+
+Populando com dados Fake, adicionando 1000 (mil) contatos
+=========================================================
+criar pasta util na raiz
+criar o arquivo "create_contacts.py"
+atenção pois nesse script de execução, apaga todos os dados.
+intalar a bibioteca faker: "pip install faker"
+para popular, executar o arquivo: "python utils/create_contacts.py"
+
+Exibindo a busca SQL da consulta
+================================
+Colocar no arquivo contact_views.py ( ou outro view)
+print(contacts.query) #ver qual consulta na base de dados
+
+Criando o resultado da busca, search
+====================================
+Usar o mesmo index
+criar uma nova função na views (poderia até usar a mesma do filtro principal)
+criar a URL: "path('search/', views.search, name='search'), "
+No django para fazer a procurar com ou temo que importar a função Q:
+from django.db.models import Q, pois no filter ao colocar ","(virgula) ele
+faz uma busca com adição do "e", com o Q é possivel ou ou adicionando o "|" (barra vertical ou pipe)
+        .filter(
+            Q(first_name__icontains=search_value) |
+            Q(last_name__icontains=search_value) |
+para o valor da busca continua na caixa do search, colocar no context:
+"'search_value': search_value,"
+E lá no no input form (arquivo _header.html) colocar o seach:
+"value="{{ search_value }}"
+mas nesse caso poderei colocar o q, pois retorna no request
+"value="{{ request.GET.q.strip }}""  # necessário colocar o strip para limpa os espaços 
+
+Token csrs
+==========
+Colocado logo depois dos form no arquivos HTML
+no caso foi colocado no contac.html e create.html
+"""
+      <form 
+        action="{% url 'contact:delete' contact.id %}" 
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        {% csrf_token %}
+"""
+
+

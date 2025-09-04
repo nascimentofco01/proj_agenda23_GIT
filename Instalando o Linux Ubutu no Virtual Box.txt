@@ -1,0 +1,68 @@
+Instalando o Linux Ubutu 24 no Virtual Box
+Alterar Display
+para 128MB de mem
+Controladora Grafica: VBoxSVGA
+
+Caso der a menssagem:
+Missing Dependencies
+Python Core / win32.api
+Installing the Oracle VM VirtualBox 7.0.6 Python bindings
+requires the Python Core package and the win32api.bindings
+to be installed first.
+Instalar:
+$pip install pywin32
+$python.exe -m pip install --upgrade pip
+
+após iniciar executar no terminal
+$sudo apt update
+$sudo apt upgrade
+$sudo apt install build-essential gcc make perl dkms curl
+$sudo apt install git
+
+Instalar adicionais para convidado para resolver problema da tela pequena e outras configurações
+no Vbox => dispositivos => inserir imagem CD dos Adicionais para Convidado.
+Isso também pode ser instalado via apt
+Se não auto executar, abrir cd no terminal e executar comando abaixo.
+#sudo ./VBoxLinuxAdditions.run
+
+Deixar a placa de rede no modo bridge para acessar o computador local
+Entrar no terminal para sabe o ip
+$ip address show
+
+Dar um ping pelo terminal do computador local nesse ip para ver se tem acesso ao ping
+E depois fazer o processo inversor dar ping no ip do computador local
+
+instalar no linux
+$sudo apt install ssh
+
+Acessa no terminal Windows (nassabr@ sendo o nome do usuário do linux)
+sera solicitado uma senha: 1aA@2bB#
+$ssh nassabr@192.168.3.228
+
+Instalar o servido WEB e acessar no navegador na maquina local o ip da VM
+$sudo apt install nginx
+$sudo apt remove nginx --purge --autoremove
+
+Configurando uma chave ssh
+Criando uma chave ssh no windwos
+$ssh-keygen -t rsa -b 4096
+
+a chave será salva em "C:\Users\nassa\.ssh" no arquivo "id_rsa.pub"
+abrir o local e copiar a chave do arquivo
+
+ir no terminal da VM adicionar no arquivo conforme abaixo
+$nano ~/.ssh/autorized_keys
+
+para ficar acessando somente com a chave ssh necessario desaabilitar o acesso por sennha,
+na VM Ubuntu para não solicitar mais a senha
+não irei fazer nesse servidor no momento, passos abaixo.
+$sudo nano /etc/ssh/sshd_config
+CTRL+W para busca
+mudar o "PasswordAuthentication yes" para "PasswordAuthentication no"
+
+caso tenha muitas chaves alterar também a quantidade em 
+MaxAuthTries
+
+reiniciar o ssh
+$sudo systemctl restart ssh
+
